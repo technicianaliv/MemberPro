@@ -150,7 +150,9 @@ class _HomePageState extends State<HomePage> {
           icon: Icons.login,
           title: 'ورود به حساب',
           subtitle: 'اتصال ورود در مرحله بعدی توسعه فعال می‌شود.',
-          onTap: () => _message('بخش ورود در مرحله بعدی پیاده‌سازی می‌شود.'),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const AuthPage()),
+          ),
         ),
         const SizedBox(height: 14),
         _HomeTile(
@@ -365,6 +367,170 @@ class SupportPage extends StatelessWidget {
               style: TextStyle(color: Colors.white.withOpacity(.7)),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+
+class AuthPage extends StatefulWidget {
+  const AuthPage({super.key});
+
+  @override
+  State<AuthPage> createState() => _AuthPageState();
+}
+
+class _AuthPageState extends State<AuthPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _usernameController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _confirmController = TextEditingController();
+  bool isRegister = false;
+  bool obscurePassword = true;
+  bool obscureConfirm = true;
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _passwordController.dispose();
+    _confirmController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(isRegister
+            ? 'فرم ثبت‌نام آماده است؛ اتصال به سرور در مرحله بک‌اند انجام می‌شود.'
+            : 'فرم ورود آماده است؛ بررسی حساب پس از اتصال بک‌اند فعال می‌شود.'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  InputDecoration _decoration(String label, IconData icon, {Widget? suffix}) {
+    return InputDecoration(
+      labelText: label,
+      prefixIcon: Icon(icon, color: purple),
+      suffixIcon: suffix,
+      filled: true,
+      fillColor: panel,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: Colors.white12),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: purple, width: 1.4),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('حساب کاربری'), backgroundColor: bg),
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(22),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Icon(Icons.workspace_premium, color: purple, size: 66),
+                      const SizedBox(height: 14),
+                      Text(
+                        isRegister ? 'ساخت حساب MemberPro' : 'خوش آمدی',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        isRegister ? 'برای ساخت حساب، اطلاعات زیر را وارد کن.' : 'برای ادامه وارد حساب کاربری‌ات شو.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.white.withOpacity(.68)),
+                      ),
+                      const SizedBox(height: 28),
+                      TextFormField(
+                        controller: _usernameController,
+                        textInputAction: TextInputAction.next,
+                        decoration: _decoration('نام کاربری', Icons.person_outline),
+                        validator: (value) {
+                          if (value == null || value.trim().length < 3) return 'نام کاربری باید حداقل ۳ حرف باشد.';
+                          if (value.contains(' ')) return 'نام کاربری نباید فاصله داشته باشد.';
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _passwordController,
+                        obscureText: obscurePassword,
+                        textInputAction: isRegister ? TextInputAction.next : TextInputAction.done,
+                        decoration: _decoration(
+                          'رمز عبور', Icons.lock_outline,
+                          suffix: IconButton(
+                            onPressed: () => setState(() => obscurePassword = !obscurePassword),
+                            icon: Icon(obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                          ),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.length < 8) return 'رمز عبور باید حداقل ۸ کاراکتر باشد.';
+                          return null;
+                        },
+                      ),
+                      if (isRegister) ...[
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _confirmController,
+                          obscureText: obscureConfirm,
+                          decoration: _decoration(
+                            'تکرار رمز عبور', Icons.lock_reset_outlined,
+                            suffix: IconButton(
+                              onPressed: () => setState(() => obscureConfirm = !obscureConfirm),
+                              icon: Icon(obscureConfirm ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                            ),
+                          ),
+                          validator: (value) {
+                            if (value != _passwordController.text) return 'تکرار رمز عبور مطابقت ندارد.';
+                            return null;
+                          },
+                        ),
+                      ],
+                      const SizedBox(height: 24),
+                      SizedBox(
+                        height: 52,
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(backgroundColor: purple, foregroundColor: Colors.black),
+                          onPressed: _submit,
+                          child: Text(isRegister ? 'ساخت حساب' : 'ورود به حساب', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      TextButton(
+                        onPressed: () => setState(() => isRegister = !isRegister),
+                        child: Text(isRegister ? 'قبلاً حساب داری؟ ورود' : 'حساب نداری؟ ثبت‌نام کن'),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'نکته: این فرم فعلاً رابط کاربری و اعتبارسنجی اولیه است؛ حساب واقعی پس از اتصال امن به سرور ساخته یا بررسی می‌شود.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 11, color: Colors.white.withOpacity(.48)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

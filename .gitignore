@@ -1,1 +1,3 @@
 .dart_tool/\nbuild/\n.venv/\n__pycache__/\n.env\n
+backend/.env
+backend/*.db

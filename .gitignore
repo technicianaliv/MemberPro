@@ -1,3 +1,10 @@
-.dart_tool/\nbuild/\n.venv/\n__pycache__/\n.env\n
-backend/.env
-backend/*.db
+.env
+*.env
+*.db
+.venv/
+__pycache__/
+*.pyc
+build/
+.dart_tool/
+.backup-*/
+MemberPro-backup/
